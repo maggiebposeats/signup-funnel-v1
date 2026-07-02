@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Draft — HQZen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy-900:#080B1F;
+    --navy-850:#0C1130;
+    --navy-800:#11173B;
+    --navy-700:#1A2150;
+    --navy-600:#283063;
+    --periwinkle:#7C8AFF;
+    --periwinkle-soft:#A6AFFF;
+    --teal:#2DD4BF;
+    --teal-soft:#67E6D5;
+    --white:#EEF1FF;
+    --muted:#9AA3C7;
+    --muted-dim:#6B7398;
+    --danger:#FF8095;
+    --ring:0 0 0 2px var(--navy-900), 0 0 0 4px var(--teal);
+    --shadow-card:0 18px 50px -24px rgba(0,0,0,.85);
+    --display:'Bricolage Grotesque', system-ui, sans-serif;
+    --body:'Hanken Grotesk', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--navy-900);
+    color:var(--white);
+    font-family:var(--body);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  /* ambient orbs */
+  .ambient{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+  .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;}
+  .orb.a{width:520px;height:520px;top:-180px;left:-120px;background:radial-gradient(circle,var(--periwinkle),transparent 65%);}
+  .orb.b{width:480px;height:480px;bottom:-200px;right:-140px;background:radial-gradient(circle,var(--teal),transparent 65%);opacity:.4;}
+  .orb.c{width:360px;height:360px;top:40%;left:55%;background:radial-gradient(circle,var(--periwinkle-soft),transparent 70%);opacity:.22;}
+  @media (prefers-reduced-motion: no-preference){
+    .orb.a{animation:drift 22s ease-in-out infinite alternate;}
+    .orb.b{animation:drift 28s ease-in-out infinite alternate-reverse;}
+    @keyframes drift{to{transform:translate(40px,30px) scale(1.08);}}
+  }
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:32px 24px 96px;}
+
+  /* masthead */
+  .mast{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:48px;}
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.01em;}
+  .brand .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--periwinkle),var(--teal));box-shadow:0 0 22px -4px var(--periwinkle);}
+  .mast .step-flag{font-size:13px;color:var(--muted);font-weight:500;}
+
+  .eyebrow{font-family:var(--body);font-weight:600;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin:0 0 18px;}
+
+  /* ---------- INTAKE ---------- */
+  .hero h1{
+    font-family:var(--display);font-weight:800;
+    font-size:clamp(38px,6.2vw,68px);line-height:1.02;letter-spacing:-.025em;
+    margin:0 0 18px;max-width:14ch;
+  }
+  .hero h1 em{font-style:normal;color:var(--periwinkle);}
+  .hero .lede{font-size:clamp(16px,2.1vw,19px);color:var(--muted);max-width:46ch;margin:0 0 40px;}
+
+  .panel{
+    background:linear-gradient(180deg,var(--navy-800),var(--navy-850));
+    border:1px solid var(--navy-700);border-radius:22px;
+    padding:30px 30px 34px;box-shadow:var(--shadow-card);
+  }
+  .field{margin-bottom:26px;}
+  .field:last-child{margin-bottom:0;}
+  .field > label, .field > .flabel{
+    display:flex;align-items:baseline;gap:10px;
+    font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.01em;margin-bottom:13px;
+  }
+  .field .hint{font-family:var(--body);font-weight:500;font-size:13px;color:var(--muted-dim);letter-spacing:0;}
+  .req{color:var(--periwinkle);font-size:13px;font-family:var(--body);}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media (max-width:620px){.row2{grid-template-columns:1fr;}}
+
+  input[type=text], select{
+    width:100%;min-height:50px;background:var(--navy-900);
+    border:1px solid var(--navy-700);border-radius:12px;
+    color:var(--white);font-family:var(--body);font-size:15.5px;font-weight:500;
+    padding:0 16px;transition:border-color .15s, box-shadow .15s;
+  }
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;cursor:pointer;}
+  input::placeholder{color:var(--muted-dim);}
+  input:hover, select:hover{border-color:var(--navy-600);}
+  input:focus-visible, select:focus-visible{outline:none;border-color:var(--periwinkle);box-shadow:0 0 0 3px rgba(124,138,255,.22);}
+
+  .chips{display:flex;flex-wrap:wrap;gap:11px;}
+  .chip{
+    display:inline-flex;align-items:center;gap:9px;min-height:46px;
+    padding:0 17px;border-radius:13px;cursor:pointer;
+    background:var(--navy-900);border:1px solid var(--navy-700);
+    color:var(--white);font-family:var(--body);font-weight:600;font-size:14.5px;
+    transition:transform .12s, border-color .15s, background .15s;
+    user-select:none;
+  }
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--muted-dim);transition:background .15s, box-shadow .15s;flex:none;}
+  .chip:hover{border-color:var(--navy-600);transform:translateY(-2px);}
+  .chip:focus-visible{outline:none;box-shadow:var(--ring);}
+  .chip[aria-pressed=true]{border-color:var(--periwinkle);background:rgba(124,138,255,.13);}
+  .chip[aria-pressed=true] .dot{background:var(--periwinkle);box-shadow:0 0 10px 1px var(--periwinkle);}
+  .chip.tool[aria-pressed=true]{border-color:var(--teal);background:rgba(45,212,191,.12);}
+  .chip.tool[aria-pressed=true] .dot{background:var(--teal);box-shadow:0 0 10px 1px var(--teal);}
+
+  .validate{display:none;align-items:center;gap:8px;margin-top:14px;color:var(--danger);font-size:14px;font-weight:500;}
+  .validate.show{display:flex;}
+  .validate::before{content:"!";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--danger);font-size:11px;font-weight:700;flex:none;}
+
+  .cta-row{display:flex;align-items:center;gap:18px;margin-top:30px;flex-wrap:wrap;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-height:52px;padding:0 26px;border-radius:13px;border:0;cursor:pointer;
+    font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:-.01em;
+    transition:transform .12s, box-shadow .15s, background .15s, opacity .15s;
+  }
+  .btn:focus-visible{outline:none;box-shadow:var(--ring);}
+  .btn-primary{background:var(--periwinkle);color:var(--navy-900);box-shadow:0 12px 34px -12px var(--periwinkle);}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px var(--periwinkle);}
+  .btn-primary:disabled{background:var(--navy-700);color:var(--muted-dim);cursor:not-allowed;box-shadow:none;transform:none;}
+  .btn-ghost{background:transparent;color:var(--white);border:1px solid var(--navy-600);}
+  .btn-ghost:hover{border-color:var(--periwinkle);transform:translateY(-2px);}
+  .btn-teal{background:var(--teal);color:var(--navy-900);box-shadow:0 12px 34px -12px var(--teal);}
+  .btn-teal:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px var(--teal);}
+  .cta-note{font-size:13.5px;color:var(--muted);}
+
+  /* ---------- DRAFTING ---------- */
+  .draft-stage{display:none;min-height:62vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 0;}
+  .draft-stage.show{display:flex;}
+  .draft-title{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;margin:0 0 8px;}
+  .draft-sub{color:var(--muted);font-size:16px;margin:0 0 40px;}
+  .steps{width:100%;max-width:520px;text-align:left;display:flex;flex-direction:column;gap:4px;}
+  .stepline{
+    display:flex;align-items:center;gap:14px;padding:12px 4px;
+    font-size:15.5px;font-weight:500;color:var(--muted-dim);
+    opacity:0;transform:translateY(6px);transition:opacity .35s, transform .35s, color .35s;
+  }
+  .stepline.in{opacity:1;transform:none;color:var(--white);}
+  .stepline .tick{
+    width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;
+    border:1.5px solid var(--navy-600);position:relative;
+  }
+  .stepline.in .tick{border-color:var(--teal);}
+  .stepline.in .tick::after{content:"";width:9px;height:5px;border-left:2px solid var(--teal);border-bottom:2px solid var(--teal);transform:rotate(-45deg) translateY(-1px);}
+  .stepline.active .tick{border-color:var(--periwinkle);}
+  .stepline.active .tick::before{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--periwinkle);animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){
+    .stepline{transition:none;}
+    .stepline.active .tick::before{animation:none;border-top-color:var(--periwinkle);}
+  }
+
+  /* ---------- ROSTER ---------- */
+  .roster-stage{display:none;}
+  .roster-stage.show{display:block;animation:fadeup .5s ease both;}
+  @keyframes fadeup{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion: reduce){.roster-stage.show{animation:none;}}
+
+  .roster-head{margin-bottom:34px;}
+  .roster-head h2{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,50px);letter-spacing:-.025em;line-height:1.05;margin:0 0 10px;}
+  .roster-head h2 .team{color:var(--teal);}
+  .roster-head .summary{color:var(--muted);font-size:17px;max-width:60ch;margin:0;}
+  .roster-head .summary b{color:var(--white);font-weight:600;}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:30px;}
+  @media (max-width:760px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:linear-gradient(180deg,var(--navy-800),var(--navy-850));
+    border:1px solid var(--navy-700);border-radius:20px;padding:24px 24px 22px;
+    box-shadow:var(--shadow-card);position:relative;display:flex;flex-direction:column;
+  }
+  .card .remove{
+    position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:9px;
+    border:1px solid var(--navy-700);background:transparent;color:var(--muted-dim);
+    cursor:pointer;font-size:16px;line-height:1;display:grid;place-items:center;transition:.15s;
+  }
+  .card .remove:hover{border-color:var(--danger);color:var(--danger);}
+  .card .remove:focus-visible{outline:none;box-shadow:var(--ring);}
+
+  .avatars{display:flex;align-items:center;margin-bottom:16px;}
+  .avatar{
+    width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+    font-family:var(--display);font-weight:700;font-size:19px;color:var(--navy-900);flex:none;
+    border:2px solid var(--navy-850);
+  }
+  .avatar.ai{background:radial-gradient(circle at 32% 28%,var(--periwinkle-soft),var(--periwinkle));box-shadow:0 0 24px -4px var(--periwinkle);}
+  .avatar.human{background:radial-gradient(circle at 32% 28%,var(--teal-soft),var(--teal));box-shadow:0 0 24px -4px var(--teal);margin-left:-16px;}
+  .card.solo .avatar.human{display:none;}
+
+  .pod-label{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-dim);margin-bottom:6px;}
+  .who{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.01em;margin:0 0 3px;}
+  .who .role{color:var(--periwinkle);}
+  .pairline{font-size:14px;color:var(--muted);margin:0 0 16px;}
+  .pairline .hrole{color:var(--teal-soft);font-weight:600;}
+  .card.solo .pairline .pairtext{display:none;}
+  .card.solo .pairline .solotext{display:inline;}
+  .pairline .solotext{display:none;color:var(--muted-dim);}
+
+  .desc{font-size:15px;line-height:1.55;color:var(--white);margin:0 0 18px;}
+  .desc mark{background:rgba(124,138,255,.20);color:var(--periwinkle-soft);border-radius:4px;padding:0 4px;font-weight:600;}
+
+  .takes{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-direction:column;gap:9px;}
+  .takes li{position:relative;padding-left:24px;font-size:14px;color:var(--muted);line-height:1.45;}
+  .takes li::before{content:"";position:absolute;left:2px;top:7px;width:9px;height:9px;border-radius:3px;background:var(--teal);box-shadow:0 0 8px -1px var(--teal);}
+
+  .toolsline{font-size:13px;color:var(--muted-dim);margin:0 0 18px;}
+  .toolsline b{color:var(--muted);font-weight:600;}
+
+  .card-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--navy-700);}
+  .toggle{
+    display:inline-flex;background:var(--navy-900);border:1px solid var(--navy-700);border-radius:11px;padding:3px;gap:2px;
+  }
+  .toggle button{
+    min-height:38px;padding:0 13px;border:0;background:transparent;border-radius:8px;cursor:pointer;
+    font-family:var(--body);font-weight:600;font-size:13px;color:var(--muted);transition:.15s;
+  }
+  .toggle button[aria-pressed=true]{background:var(--navy-700);color:var(--white);}
+  .toggle button:focus-visible{outline:none;box-shadow:var(--ring);}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--teal);}
+  .pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 9px 1px var(--teal);}
+
+  /* footer summary */
+  .closeout{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-bottom:30px;}
+  @media (max-width:760px){.closeout{grid-template-columns:1fr;}}
+  .tier-card{
+    background:linear-gradient(150deg,rgba(124,138,255,.14),var(--navy-850) 60%);
+    border:1px solid var(--navy-600);border-radius:20px;padding:26px;
+  }
+  .tier-card .tier-eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--periwinkle);margin:0 0 10px;}
+  .tier-card h3{font-family:var(--display);font-weight:800;font-size:27px;letter-spacing:-.02em;margin:0 0 6px;}
+  .tier-card .price{font-family:var(--display);font-weight:700;font-size:18px;color:var(--white);margin:0 0 4px;}
+  .tier-card .price .est{font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted-dim);letter-spacing:.04em;text-transform:uppercase;margin-left:8px;}
+  .tier-card .price small{font-weight:500;color:var(--muted);font-size:14px;}
+  .tier-card .tier-note{font-size:13px;color:var(--muted-dim);margin:14px 0 0;line-height:1.5;}
+
+  .metric-card{
+    background:linear-gradient(150deg,rgba(45,212,191,.12),var(--navy-850) 60%);
+    border:1px solid var(--navy-600);border-radius:20px;padding:26px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .metric-card .label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;}
+  .metric-card .label .tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(45,212,191,.4);border-radius:6px;padding:2px 7px;}
+  .metric-card .big{font-family:var(--display);font-weight:800;font-size:clamp(34px,5vw,46px);letter-spacing:-.03em;line-height:1;color:var(--white);font-variant-numeric:tabular-nums;}
+  .metric-card .big span{font-size:.5em;color:var(--teal-soft);font-weight:700;margin-left:6px;}
+  .metric-card .sub{font-size:13.5px;color:var(--muted-dim);margin-top:10px;}
+
+  .integration{font-size:14.5px;color:var(--muted);margin:0 0 34px;line-height:1.55;}
+  .integration b{color:var(--white);font-weight:600;}
+  .integration .db{color:var(--periwinkle-soft);font-weight:600;}
+
+  .final-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+
+  .roster-empty{display:none;text-align:center;padding:60px 20px;}
+  .roster-empty.show{display:block;}
+  .roster-empty h3{font-family:var(--display);font-weight:700;font-size:24px;margin:0 0 10px;}
+  .roster-empty p{color:var(--muted);margin:0 0 24px;}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true">
+  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+</div>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="brand"><span class="mark"></span>HQZen</div>
+    <div class="step-flag" id="stepFlag">Step 1 — brief your roster</div>
+  </header>
+
+  <!-- INTAKE -->
+  <section class="hero" id="intake">
+    <p class="eyebrow">Build your team</p>
+    <h1>Don't fill out a form. <em>Draft a team.</em></h1>
+    <p class="lede">Tell us where your week disappears. We'll staff an AI teammate — paired with a human specialist — for each one, and show you exactly what they take off your plate. Deployed in days, not months.</p>
+
+    <div class="panel">
+      <div class="row2">
+        <div class="field">
+          <label for="team">What's your team called? <span class="hint">optional</span></label>
+          <input id="team" type="text" placeholder="e.g. Northwind, or just “my team”" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="size">How big is the team?</label>
+          <select id="size">
+            <option value="solo">Just me / founder-led</option>
+            <option value="small" selected>2–15 people</option>
+            <option value="mid">16–60 people</option>
+            <option value="large">60+ people</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="flabel">Where are you drowning? <span class="req">pick at least one</span></span>
+        <div class="chips" id="pains" role="group" aria-label="Where are you drowning"></div>
+        <div class="validate" id="painValidate">Pick at least one area so we know who to draft.</div>
+      </div>
+
+      <div class="field">
+        <span class="flabel">What tools do you already run on? <span class="hint">we route them into one place</span></span>
+        <div class="chips" id="tools" role="group" aria-label="Tools you already use"></div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn btn-primary" id="draftBtn" disabled>Draft my team →</button>
+        <span class="cta-note">Takes ~10 seconds. No account, no card.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRAFTING -->
+  <section class="draft-stage" id="drafting" aria-live="polite">
+    <h2 class="draft-title" id="draftTitle">Drafting your team…</h2>
+    <p class="draft-sub">Matching your brief to the right people.</p>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <!-- ROSTER -->
+  <section class="roster-stage" id="roster">
+    <div class="roster-head">
+      <p class="eyebrow">Your roster — draft 1</p>
+      <h2 id="rosterTitle">Meet <span class="team">your team</span>.</h2>
+      <p class="summary" id="rosterSummary"></p>
+    </div>
+
+    <div class="grid" id="cards"></div>
+
+    <div class="roster-empty" id="rosterEmpty">
+      <h3>Your roster's empty.</h3>
+      <p>Re-draft to staff your team again.</p>
+      <button class="btn btn-ghost" onclick="reDraft()">← Re-draft</button>
+    </div>
+
+    <div id="closeWrap">
+      <div class="closeout">
+        <div class="tier-card">
+          <p class="tier-eyebrow">Recommended starting point</p>
+          <h3 id="tierName">Custom Team</h3>
+          <p class="price" id="tierPrice">starting at $4,800<small>/mo</small><span class="est">est.</span></p>
+          <p class="tier-note" id="tierNote">Final scope and pricing are set with you on your strategy call — this is a starting estimate based on the pods you drafted.</p>
+        </div>
+        <div class="metric-card">
+          <div class="label">Estimated time back <span class="tag">estimate</span></div>
+          <div class="big" id="hoursBack">— <span>hrs/wk</span></div>
+          <p class="sub" id="hoursSub">Across your team, once your pods are running.</p>
+        </div>
+      </div>
+
+      <p class="integration" id="integration"></p>
+
+      <div class="final-cta">
+        <button class="btn btn-teal" onclick="bookCall()">Book a strategy call →</button>
+        <button class="btn btn-ghost" onclick="reDraft()">← Re-draft</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- catalog ----
+  var PODS = {
+    support:  {label:"Customer Support", ai:"Maya",  aiRole:"AI Support Lead",          human:"support specialist",  hrs:12, tools:["Slack","HubSpot","Zoom","Gmail"],
+      verb:"handles the front line — triaging tickets, drafting replies in your voice, and resolving the routine ones before they reach a human",
+      takes:["Answers ~70% of repeat questions on her own","Drafts replies for review on the tricky ones","Flags anything urgent so nothing slips"]},
+    recruiting:{label:"Recruiting Ops", ai:"Theo",  aiRole:"AI Recruiting Coordinator", human:"recruiter",           hrs:8,  tools:["Gmail","Slack","Notion","Asana"],
+      verb:"keeps your pipeline moving — screening inbound applicants, scheduling interviews, and chasing the follow-ups you forget",
+      takes:["Screens and ranks new applicants daily","Books interviews without the email ping-pong","Keeps candidates warm with timely nudges"]},
+    backoffice:{label:"Back Office",    ai:"Iris",  aiRole:"AI Operations Assistant",   human:"operations specialist",hrs:10, tools:["Drive","Notion","MS365","Asana"],
+      verb:"clears the admin pile — data entry, document handling, and routing approvals so work doesn't stall in someone's inbox",
+      takes:["Enters and reconciles data across your tools","Files and pulls documents on request","Routes approvals to the right person, fast"]},
+    revops:   {label:"Revenue Ops",     ai:"Dane",  aiRole:"AI RevOps Analyst",         human:"RevOps specialist",   hrs:7,  tools:["HubSpot","Salesforce","Slack"],
+      verb:"keeps revenue honest — scrubbing CRM data, building the pipeline reports you actually read, and nudging stalled deals",
+      takes:["Keeps your CRM clean and deduplicated","Builds pipeline reports automatically","Surfaces deals going cold before they die"]},
+    exec:     {label:"Executive Ops",   ai:"Nova",  aiRole:"AI Chief of Staff",         human:"executive assistant", hrs:9,  tools:["Gmail","Zoom","MS365","Notion"],
+      verb:"protects your calendar — triaging your inbox, guarding your time, and prepping you before every meeting walks in",
+      takes:["Triages your inbox and drafts the easy replies","Defends focus time and resolves conflicts","Prepares a brief before each meeting"]},
+    finance:  {label:"Finance Ops",     ai:"Wren",  aiRole:"AI Finance Assistant",      human:"finance specialist",  hrs:6,  tools:["MS365","Drive","Salesforce"],
+      verb:"keeps the books moving — invoicing, reconciliation, and a first pass on every expense before it hits your desk",
+      takes:["Sends and chases invoices on schedule","Reconciles transactions as they land","Reviews expenses and flags the odd ones"]}
+  };
+  var POD_ORDER = ["support","recruiting","backoffice","revops","exec","finance"];
+  var TOOLS = ["Gmail","Drive","Slack","Notion","Asana","HubSpot","Salesforce","MS365","Zoom","Custom"];
+  var SIZE_MULT = {solo:0.55, small:1, mid:1.7, large:2.5};
+
+  var state = {team:"", size:"small", pains:[], tools:[], config:{}};
+
+  // ---- build intake chips ----
+  var painsEl = document.getElementById('pains');
+  POD_ORDER.forEach(function(k){
+    var b = document.createElement('button');
+    b.className='chip'; b.type='button'; b.setAttribute('aria-pressed','false');
+    b.dataset.k=k;
+    b.innerHTML='<span class="dot"></span>'+PODS[k].label;
+    b.addEventListener('click',function(){ togglePain(k,b); });
+    painsEl.appendChild(b);
+  });
+  var toolsEl = document.getElementById('tools');
+  TOOLS.forEach(function(t){
+    var b = document.createElement('button');
+    b.className='chip tool'; b.type='button'; b.setAttribute('aria-pressed','false');
+    b.dataset.t=t;
+    b.innerHTML='<span class="dot"></span>'+t;
+    b.addEventListener('click',function(){ toggleTool(t,b); });
+    toolsEl.appendChild(b);
+  });
+
+  function togglePain(k,b){
+    var i = state.pains.indexOf(k);
+    if(i>=0){state.pains.splice(i,1); b.setAttribute('aria-pressed','false');}
+    else{state.pains.push(k); b.setAttribute('aria-pressed','true');}
+    document.getElementById('painValidate').classList.remove('show');
+    refreshCta();
+  }
+  function toggleTool(t,b){
+    var i = state.tools.indexOf(t);
+    if(i>=0){state.tools.splice(i,1); b.setAttribute('aria-pressed','false');}
+    else{state.tools.push(t); b.setAttribute('aria-pressed','true');}
+  }
+  function refreshCta(){
+    document.getElementById('draftBtn').disabled = state.pains.length===0;
+  }
+
+  document.getElementById('team').addEventListener('input',function(e){ state.team=e.target.value.trim(); });
+  document.getElementById('size').addEventListener('change',function(e){ state.size=e.target.value; });
+
+  // ---- draft button ----
+  document.getElementById('draftBtn').addEventListener('click',function(){
+    if(state.pains.length===0){ document.getElementById('painValidate').classList.add('show'); return; }
+    // order pains by canonical order
+    state.pains.sort(function(a,b){return POD_ORDER.indexOf(a)-POD_ORDER.indexOf(b);});
+    state.pains.forEach(function(k){ if(!(k in state.config)) state.config[k]=true; });
+    runDraft();
+  });
+
+  // ---- generation ----
+  function buildSteps(){
+    var s = ["Reading your brief…",
+             "Mapping "+state.pains.length+" time "+(state.pains.length===1?"sink":"sinks")+" to pods…"];
+    state.pains.forEach(function(k){
+      s.push("Drafting "+PODS[k].ai+", your "+PODS[k].aiRole+"…");
+    });
+    if(state.tools.length) s.push("Connecting "+listTools(state.tools.slice(0,3))+"…");
+    s.push("Estimating time back…");
+    s.push("Your team is ready.");
+    return s;
+  }
+
+  function runDraft(){
+    document.getElementById('intake').style.display='none';
+    document.getElementById('stepFlag').textContent='Step 2 — drafting';
+    var stage = document.getElementById('drafting'); stage.classList.add('show');
+    var name = state.team ? state.team : "your team";
+    document.getElementById('draftTitle').textContent = "Drafting "+name+"…";
+
+    var stepsWrap = document.getElementById('steps'); stepsWrap.innerHTML='';
+    var steps = buildSteps();
+    var nodes = steps.map(function(txt){
+      var d=document.createElement('div'); d.className='stepline';
+      d.innerHTML='<span class="tick"></span><span>'+txt+'</span>';
+      stepsWrap.appendChild(d); return d;
+    });
+
+    if(reduce){
+      nodes.forEach(function(n){n.classList.add('in');});
+      setTimeout(showRoster, 650);
+      return;
+    }
+    var i=0;
+    function next(){
+      if(i>0){ nodes[i-1].classList.remove('active'); nodes[i-1].classList.add('in'); }
+      if(i<nodes.length){
+        nodes[i].classList.add('active');
+        i++;
+        setTimeout(next, i===1?420:300);
+      } else {
+        setTimeout(showRoster, 480);
+      }
+    }
+    next();
+  }
+
+  // ---- helpers ----
+  function listTools(arr){
+    if(arr.length===1) return arr[0];
+    if(arr.length===2) return arr[0]+" and "+arr[1];
+    return arr.slice(0,-1).join(", ")+" and "+arr[arr.length-1];
+  }
+  function podTools(k){
+    var rel = PODS[k].tools.filter(function(t){return state.tools.indexOf(t)>=0;});
+    return rel;
+  }
+  function initials(name){
+    var p=name.trim().split(/\s+/);
+    return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase();
+  }
+
+  // ---- roster render ----
+  function showRoster(){
+    document.getElementById('drafting').classList.remove('show');
+    document.getElementById('stepFlag').textContent='Your team';
+    document.getElementById('roster').classList.add('show');
+    renderRoster();
+    document.getElementById('roster').scrollIntoView({behavior: reduce?'auto':'smooth', block:'start'});
+  }
+
+  function renderRoster(){
+    var name = state.team ? state.team : "your team";
+    document.getElementById('rosterTitle').innerHTML = 'Meet <span class="team">'+escapeHtml(name)+'</span>.';
+
+    var n = state.pains.length;
+    document.getElementById('rosterSummary').innerHTML =
+      'Based on your brief, we drafted <b>'+n+' '+(n===1?'pod':'pods')+'</b> — each an AI teammate paired with a human specialist. Everything below is editable; nothing is decided until you are.';
+
+    var cards = document.getElementById('cards');
+    cards.innerHTML='';
+
+    if(state.pains.length===0){
+      document.getElementById('rosterEmpty').classList.add('show');
+      document.getElementById('closeWrap').style.display='none';
+      cards.style.display='none';
+      return;
+    }
+    document.getElementById('rosterEmpty').classList.remove('show');
+    document.getElementById('closeWrap').style.display='';
+    cards.style.display='';
+
+    state.pains.forEach(function(k){
+      cards.appendChild(buildCard(k));
+    });
+    renderCloseout();
+  }
+
+  function buildCard(k){
+    var p = PODS[k];
+    var solo = state.config[k]===false;
+    var card = document.createElement('div');
+    card.className='card'+(solo?' solo':'');
+
+    var rel = podTools(k);
+    var toolPhrase = rel.length ? 'works in <mark>'+escapeHtml(listTools(rel.slice(0,2)))+'</mark> and ' : '';
+    var desc = '<strong>'+p.ai+'</strong> '+toolPhrase+p.verb+
+      (solo ? '.' : ', then loops in your '+p.human+' on the calls that need a human.');
+
+    var takesHtml = p.takes.map(function(t){return '<li>'+escapeHtml(t)+'</li>';}).join('');
+
+    var toolsLine = rel.length
+      ? '<b>Works in:</b> '+escapeHtml(rel.join(' · '))
+      : '<b>Works in:</b> your existing stack';
+
+    card.innerHTML =
+      '<button class="remove" title="Remove this pod" aria-label="Remove '+escapeHtml(p.label)+' pod">×</button>'+
+      '<div class="avatars">'+
+        '<div class="avatar ai">'+initials(p.ai)+'</div>'+
+        '<div class="avatar human" title="Human specialist">'+escapeHtml(p.human.split(' ')[0][0].toUpperCase())+'·</div>'+
+      '</div>'+
+      '<div class="pod-label">'+escapeHtml(p.label)+'</div>'+
+      '<p class="who">'+escapeHtml(p.ai)+' <span class="role">· '+escapeHtml(p.aiRole)+'</span></p>'+
+      '<p class="pairline"><span class="pairtext">Paired with a human <span class="hrole">'+escapeHtml(p.human)+'</span></span>'+
+        '<span class="solotext">Running solo — add a human specialist anytime</span></p>'+
+      '<p class="desc">'+desc+'</p>'+
+      '<div class="pod-label" style="margin-bottom:8px">Takes off your plate</div>'+
+      '<ul class="takes">'+takesHtml+'</ul>'+
+      '<p class="toolsline">'+toolsLine+'</p>'+
+      '<div class="card-foot">'+
+        '<div class="toggle" role="group" aria-label="Staffing for '+escapeHtml(p.label)+'">'+
+          '<button type="button" data-mode="pair" aria-pressed="'+(!solo)+'">AI + human</button>'+
+          '<button type="button" data-mode="solo" aria-pressed="'+(solo)+'">AI only</button>'+
+        '</div>'+
+        '<span class="pill"><span class="pulse"></span>Deploys in days</span>'+
+      '</div>';
+
+    card.querySelector('.remove').addEventListener('click',function(){
+      var i=state.pains.indexOf(k); if(i>=0) state.pains.splice(i,1);
+      renderRoster();
+    });
+    card.querySelectorAll('.toggle button').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        state.config[k] = (btn.dataset.mode==='pair');
+        renderRoster();
+      });
+    });
+    return card;
+  }
+
+  // ---- closeout: tier + hours + integration ----
+  function renderCloseout(){
+    var n = state.pains.length;
+    var big = state.size==='mid'||state.size==='large';
+
+    var tier, price;
+    if(n>=4 || (n>=3 && big)){ tier="Managed Operations"; price=8000; }
+    else if(n>=2){ tier="Custom Team"; price=4800; }
+    else { tier="Functional Pod"; price=2400; }
+
+    document.getElementById('tierName').textContent = tier;
+    document.getElementById('tierPrice').innerHTML =
+      'starting at $'+price.toLocaleString()+'<small>/mo</small><span class="est">est.</span>';
+    document.getElementById('tierNote').textContent =
+      'Covers your '+n+' drafted '+(n===1?'pod':'pods')+'. Final scope and pricing are set with you on the strategy call — this is a starting estimate.';
+
+    // hours back
+    var base = 0;
+    state.pains.forEach(function(k){
+      var h = PODS[k].hrs;
+      if(state.config[k]===false) h = Math.round(h*0.65); // AI-only recovers a bit less
+      base += h;
+    });
+    var mult = SIZE_MULT[state.size]||1;
+    var mid = base*mult;
+    var lo = Math.round(mid*0.8), hi = Math.round(mid*1.2);
+    document.getElementById('hoursBack').innerHTML = lo+'–'+hi+' <span>hrs/wk</span>';
+    var sizeLabel = {solo:'a founder-led team',small:'a 2–15 person team',mid:'a 16–60 person team',large:'a 60+ person team'}[state.size];
+    document.getElementById('hoursSub').textContent = 'Estimate for '+sizeLabel+', once your pods are live. Adjust by re-drafting.';
+
+    // integration
+    var intg = document.getElementById('integration');
+    if(state.tools.length){
+      intg.innerHTML = 'We connect <b>'+escapeHtml(listTools(state.tools))+'</b> and route them into one intelligent operating system — the <span class="db">HQZen Database</span> — so every teammate works from the same source of truth.';
+    } else {
+      intg.innerHTML = 'Already have tools? We connect them all into one intelligent operating system — the <span class="db">HQZen Database</span> — so every teammate works from the same source of truth.';
+    }
+  }
+
+  // ---- controls ----
+  window.reDraft = function(){
+    document.getElementById('roster').classList.remove('show');
+    document.getElementById('intake').style.display='';
+    document.getElementById('stepFlag').textContent='Step 1 — brief your roster';
+    // re-sync pain chips to surviving state (in case some were removed)
+    document.querySelectorAll('#pains .chip').forEach(function(b){
+      b.setAttribute('aria-pressed', state.pains.indexOf(b.dataset.k)>=0 ? 'true':'false');
+    });
+    refreshCta();
+    window.scrollTo({top:0,behavior: reduce?'auto':'smooth'});
+  };
+  window.bookCall = function(){
+    var b = event.currentTarget;
+    var old = b.textContent;
+    b.textContent='Opening your call booker…';
+    setTimeout(function(){ b.textContent=old; alert('This is where the strategy-call booker would open.'); }, 600);
+  };
+
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+})();
+</script>
+</body>
+</html>
